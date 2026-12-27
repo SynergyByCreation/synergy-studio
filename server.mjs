@@ -2,8 +2,8 @@ import {createServer} from 'node:http';
 import {readFile, readdir} from 'node:fs/promises';
 import {extname} from 'node:path';
 const root = new URL('./',import.meta.url);
-const files = new Set(['index.html','style.css','reference.css','studio.js',...(await readdir(new URL('assets/',root))).map(n=>'assets/'+n)]);
-const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.webm':'video/webm','.mp4':'video/mp4','.txt':'text/plain'};
+const files = new Set(['index.html','style.css','reference.css','studio.js','robots.txt',...(await readdir(new URL('assets/',root))).map(n=>'assets/'+n)]);
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webm':'video/webm','.mp4':'video/mp4','.txt':'text/plain'};
 const port=Number(process.env.PORT || 3000);
 createServer(async (req,res)=>{
  const filename=req.url.split('?')[0].slice(1)||'index.html';

@@ -1,15 +1,32 @@
 const byId = id => document.getElementById(id);
+// name, summary, features, asset name, link, kind ('client' or 'demo')
 const projects = [
- ['Opulence Bistro','A restaurant site for browsing, ordering and booking.',['menu','ordering','reservations'],'opulence-bistro','https://opulence-bistro.ai.studio/'],
- ['LG Stickers','A sticker store you can walk through.',['3D gallery','product catalog','custom orders'],'lg-stickers','https://lg-stickers-five.vercel.app/'],
- ['Savera','A fashion store where shoppers try outfits before buying.',['storefront','virtual try-on'],'savera','https://savera.ai.studio/']
+ ['Sandalwood Junction','The website of a South Indian café in Dhanori, Pune.',['menu','catering','franchise enquiries'],'sandalwood','https://www.sandalwoodjunction.com/','client'],
+ ['Savera','A fashion store where shoppers try outfits before buying.',['storefront','virtual try-on'],'savera','https://savera.ai.studio/','demo'],
+ ['Lumière','A beauty studio site for exploring services and booking appointments.',['services','appointment booking'],'lumiere','https://salon-sandy-three.vercel.app/','demo'],
+ ['Opulence Bistro','A restaurant site for browsing, ordering and booking.',['menu','ordering','reservations'],'opulence-bistro','https://opulence-bistro.ai.studio/','demo'],
+ ['Wallhaus','A poster and sticker shop where you arrange prints on a wall before buying.',['storefront','wall builder'],'wallhaus','https://symphonious-sfogliatella-d8103e.netlify.app/','demo']
 ];
+const isClient=i=>projects[i][5]==='client';
+// Scene order: home, services, work gallery, one scene per project, process, team, contact.
+const GALLERY=2, WORK=3, WORK_END=WORK+projects.length-1, PROCESS=WORK_END+1, TEAM=PROCESS+1, CONTACT=TEAM+1;
+const isWork=n=>n>=WORK&&n<=WORK_END;
+document.querySelectorAll('[data-go]').forEach(b=>{
+ b.dataset.go={process:PROCESS,team:TEAM,contact:CONTACT}[b.dataset.go]??b.dataset.go;
+});
+// Every scene has its own address, such as #/work/savera.
+const slugs=['','services','work',...projects.map(p=>'work/'+p[3]),'process','team','contact'];
+const sceneFrom=hash=>{
+ const slug=hash.replace(/^#\/?/,'').replace(/\/$/,'');
+ return Math.max(0,slugs.indexOf(slug));
+};
+const homeTitle=document.title;
 
 // Keep the original desk and television geometry on independent layers.
 function drawSet(){
 let art='<path d="M-500 690H1940V1200H-500Z" fill="#170709"/><path d="M-500 690H1940" stroke="#e3172d" stroke-width="4"/>';
 const stack=(x,y,n,w)=>{for(let i=0;i<n;i++){const r=(i*37%11)-5;art+=`<g transform="translate(${x+r*2} ${y-i*17}) rotate(${r/2})"><path d="M0 0H${w}l20 18H-20Z" fill="${['#e3172d','#e9dcd4','#4b141b','#b9a49a'][(i+n)%4]}"/><path d="M-20 18H${w+20}v10H-20Z" fill="#2a0c10"/></g>`}};
-stack(60,690,9,150);stack(235,720,4,130);stack(1090,700,6,140);stack(1270,745,11,150);stack(-240,730,7,160);stack(1480,715,8,150);
+stack(60,690,4,150);stack(235,720,4,130);stack(1090,700,6,140);stack(1270,745,11,150);stack(-240,730,7,160);stack(1480,715,8,150);
 const deskArt=art;
 art='<g id="tvg"><path d="M645 305L592 261M795 305L848 261" stroke="#e3172d" stroke-width="6"/><rect x="370" y="300" width="700" height="392" rx="44" fill="#2b1013" stroke="#e3172d" stroke-width="4"/><rect x="394" y="332" width="572" height="336" rx="34" fill="#050203"/><path d="M450 692l-20 26h70l-10-26M950 692l-10 26h70l-20-26" fill="#100506"/>';
 [385,455].forEach(y=>art+=`<circle cx="1018" cy="${y}" r="27" fill="#e3172d" stroke="#999" stroke-width="4"/><path d="M1018 ${y}v-22" stroke="#fff" stroke-width="4"/>`);
@@ -19,11 +36,11 @@ byId('tv').innerHTML=art;
 for(const id of ['desk','shelf']){
  byId(id).innerHTML='<svg viewBox="0 500 1440 310" preserveAspectRatio="none" aria-hidden="true">'+deskArt+'</svg>';
 }
-projects.forEach(([name],i)=>{
+projects.slice(0,3).forEach(([name],i)=>{
  const sheet=document.createElement('button');
  sheet.className='sheet';
- sheet.innerHTML='<small>DEMO / 0'+(i+1)+'</small>'+name;
- sheet.onclick=()=>showFile(i);
+ sheet.innerHTML='<small>'+(isClient(i)?'CLIENT':'DEMO')+' / 0'+(i+1)+'</small>'+name;
+ sheet.onclick=()=>go(WORK+i,true);
  byId('desk').append(sheet);
 });
 }
@@ -33,7 +50,7 @@ const reduced={matches:preference.matches};
 function motionMode(off){
  reduced.matches=off;
  document.documentElement.classList.toggle('motion-off',off);
- byId('motion').textContent=off?'Motion off':'Motion on';
+ byId('motion').querySelector('span').textContent=off?'Motion off':'Motion on';
  byId('motion').setAttribute('aria-pressed',String(!off));
 }
 try{
@@ -42,7 +59,7 @@ try{
 }catch{}
 motionMode(reduced.matches);
 const main = document.querySelector('main');
-const scenes = ['home','services','work','work','work','pHow','pTeam','pContact'].map(byId);
+const scenes = ['home','services','gallery',...projects.map(()=>'work'),'pHow','pTeam','pContact'].map(byId);
 const movie = byId('movie');
 
 const asset=name=>window.studioAssets?.[name] || 'assets/'+name;
@@ -50,10 +67,11 @@ function media(v,name){
  v.dataset.clip=name;
  v.defaultMuted=v.muted=v.playsInline=true;
  v.poster=asset(name+'.jpg');
+ const small=matchMedia('(max-width:820px)').matches?'-s':'';
  for(const [ext,type] of [['mp4','video/mp4'],['webm','video/webm; codecs="vp8"']]){
   if(window.studioAssets && !window.studioAssets[name+'.'+ext])continue;
   const src=document.createElement('source');
-  src.type=type;src.src=asset(name+'.'+ext);v.append(src);
+  src.type=type;src.src=asset(name+(ext==='mp4'?small:'')+'.'+ext);v.append(src);
  }
  v.load();
 }
@@ -71,6 +89,38 @@ const demos = projects.map(([name,,,path])=>{
 const ready = Promise.allSettled([
  document.fonts.ready,...Array.from(document.images,img=>img.decode())
 ]);
+// Work gallery: tall phone screens side by side. Each one scrolls its site while you point at it.
+projects.forEach(([name,desc,,file],i)=>{
+ const panel=document.createElement('a');
+ panel.className='panel';panel.href='#/work/'+file;panel.dataset.go=WORK+i;
+ panel.innerHTML='<img alt="" decoding="async"><span class="cap"><em class="tag"></em><b></b><span></span><i>View project &rarr;</i></span>';
+ const img=panel.querySelector('img');
+ img.src=asset(file+'-phone.jpg');img.alt=name+' on a phone';
+ panel.querySelector('.tag').textContent=isClient(i)?'Client website':'Demo';
+ panel.querySelector('b').textContent=name;
+ panel.querySelector('.cap span').textContent=desc;
+ let clip;
+ panel.play=()=>{
+  if(reduced.matches)return;
+  if(!clip){
+   clip=document.createElement('video');
+   clip.muted=clip.loop=clip.playsInline=true;clip.src=asset(file+'-phone.mp4');
+   clip.onplaying=()=>panel.classList.add('live');
+   img.after(clip);
+  }
+  clip.play().catch(()=>{});
+ };
+ panel.rest=()=>{panel.classList.remove('live');if(clip){clip.pause();clip.currentTime=0}};
+ panel.onpointerenter=e=>{if(e.pointerType==='mouse')panel.play()};
+ panel.onpointerleave=e=>{if(e.pointerType==='mouse')panel.rest()};
+ panel.onfocus=panel.play;panel.onblur=panel.rest;
+ byId('panels').append(panel);
+});
+// Without a mouse, the screen in the middle of the row plays.
+if(matchMedia('(hover:none)').matches){
+ const watch=new IntersectionObserver(list=>list.forEach(x=>x.intersectionRatio>.85?x.target.play():x.target.rest()),{root:byId('panels'),threshold:[0,.85]});
+ document.querySelectorAll('.panel').forEach(p=>watch.observe(p));
+}
 function loadDemo(v){
  if(v.childElementCount)return;
  v.preload='auto';
@@ -95,7 +145,7 @@ function backup(v){
 }
 function updatePlay(){
  const v=demos.find(el=>!el.hidden);
- if(v)byId('play').textContent=backups.has(v)||!v.paused?'Pause demo':'Play demo';
+ if(v)byId('play').textContent=backups.has(v)||!v.paused?'Pause video':'Play video';
 }
 function startDemo(v){
  const run=++v.run;
@@ -111,7 +161,8 @@ const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
 const ease='cubic-bezier(.22,.75,.22,1)';
 function tween(el,frames,duration,delay=0,easing=ease){
  if(reduced.matches) return Promise.resolve();
- return el.animate(frames,{duration,delay,easing,fill:'backwards'}).finished.catch(()=>{});
+ const run=el.animate(frames,{duration,delay,easing,fill:'backwards'});
+ return Promise.race([run.finished.catch(()=>{}),wait(duration+delay+250)]);
 }
 function enter(el,from,ms,delay=0){
  return tween(el,[{opacity:0,transform:from},{opacity:1,transform:'none'}],ms,delay);
@@ -128,24 +179,11 @@ main.onpointermove=e=>{
  main.style.setProperty('--px',(e.clientX/innerWidth-.5)*14+'px');
  main.style.setProperty('--py',(e.clientY/innerHeight-.5)*7+'px');
 };
-function showFile(i){
- const [name,desc,features,,url]=projects[i];
- byId('sT').textContent=name;
- byId('sD').textContent=desc;
- byId('sL').replaceChildren(...features.map(label=>{
-   const li=document.createElement('li');li.textContent=label;return li;
- }));
- byId('sA').href=url;
- byId('story').showModal();
-}
-byId('story').onclick=e=>{if(e.target===byId('story'))e.target.close()};
-byId('file').onclick=()=>showFile(current-2);
-
 let audio,sound=false,ringTimer,auto;
 byId('snd').onclick=async()=>{
  audio??=new AudioContext();
  sound=!sound;
- byId('snd').textContent=sound?'Sound on':'Sound off';
+ byId('snd').querySelector('span').textContent=sound?'Sound on':'Sound off';
  byId('snd').setAttribute('aria-pressed',sound);
  if(sound){await audio.resume();tone(640,.07)}
  else await audio.suspend();
@@ -158,20 +196,49 @@ function tone(f,d,delay=0,type='sine'){
  g.gain.exponentialRampToValueAtTime(.0001,t+d);
  o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d);
 }
-function silence(){clearInterval(ringTimer);clearTimeout(auto)}
+function silence(){
+ clearInterval(ringTimer);clearTimeout(auto);
+ byId('phone').classList.remove('ringing');
+}
 function answer(){
  silence();
  const focus=byId('phone')===document.activeElement;
  byId('phone').hidden=true;
  byId('details').hidden=false;
- byId('details').querySelectorAll('.mailbox,.socials a,.reply').forEach((el,i)=>enter(el,'translateY(16px)',400,i*55));
- if(focus)byId('details').querySelector('a').focus();
+ byId('details').querySelectorAll('#brief>*,.mailbox,.socials a,.reply').forEach((el,i)=>enter(el,'translateY(16px)',400,i*35));
+ if(focus)byId('brief').elements[0].focus({preventScroll:true});
 }
+// The phone rings until it is picked up, and picks itself up after five seconds.
 function ring(){
+ if(byId('phone').hidden)return;
  const pulse=()=>{tone(780,.33);tone(970,.36,.19)};
+ byId('phone').classList.add('ringing');
  pulse();ringTimer=setInterval(pulse,1400);auto=setTimeout(answer,5000);
 }
 byId('phone').onclick=answer;
+document.addEventListener('visibilitychange',()=>{
+ if(audio&&sound)document.hidden?audio.suspend():audio.resume();
+});
+document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>byId(b.dataset.jump).scrollIntoView({behavior:reduced.matches?'auto':'smooth'}));
+const brief=byId('brief');
+function briefText(){
+ const f=new FormData(brief),v=k=>f.get(k).trim();
+ return ['Name: '+v('name'),'Project: '+v('type'),v('budget')&&'Budget: '+v('budget'),
+  v('deadline')&&'Deadline: '+v('deadline'),'',v('message')].filter((x,i)=>x||i===4).join('\n');
+}
+brief.onsubmit=e=>{
+ e.preventDefault();
+ const subject='Project inquiry: '+new FormData(brief).get('type');
+ location.href='mailto:synergybycreation@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(briefText());
+ byId('briefNote').textContent='If no email app opened, copy the brief and send it to synergybycreation@gmail.com or on WhatsApp.';
+};
+byId('copyBrief').onclick=async()=>{
+ if(!brief.reportValidity())return;
+ try{
+  await navigator.clipboard.writeText(briefText());
+  byId('briefNote').textContent='Brief copied. Paste it into an email or a WhatsApp message.';
+ }catch{byId('briefNote').textContent='Your browser blocked copying. Use "Write the email" instead.'}
+};
 byId('copy').onclick=async e=>{
  const email=document.querySelector('.mailbox b');
  try{await navigator.clipboard.writeText(email.textContent)}
@@ -186,10 +253,10 @@ byId('copy').onclick=async e=>{
 byId('motion').onclick=()=>{
  motionMode(!reduced.matches);idleCast();
  try{localStorage.setItem('synergy.motion',reduced.matches?'off':'on')}catch{}
- if(!busy && scenes[current]===byId('work'))channel(current-2);
+ if(!busy && scenes[current]===byId('work'))channel(current-WORK);
 };
 byId('play').onclick=()=>{
- const video=demos[current-2];
+ const video=demos[current-WORK];
  if(!video)return;
  if(video.paused&&!backups.has(video))startDemo(video);
  else stopClip(video);
@@ -204,8 +271,11 @@ function channel(i){
  byId('tR1').textContent=features[0].toUpperCase();
  byId('tR2').textContent=features.slice(1).join(' + ').toUpperCase();
  byId('summary').textContent=desc;
- byId('number').textContent='0'+(i+1)+' / 03';
+ byId('number').textContent='0'+(i+1)+' / 0'+projects.length;
  byId('demo').href=url;
+ byId('demo').textContent=isClient(i)?'View website ↗':'View demo ↗';
+ byId('tR3').textContent=isClient(i)?'CLIENT WEBSITE':'DEMO';
+ byId('ticket').classList.toggle('long',name.length>16);
  demos.forEach((v,j)=>{
   stopClip(v);
   v.hidden=i!==j;
@@ -227,10 +297,10 @@ async function tune(){
 }
 // Close the outgoing picture before changing the source, then open the new channel.
 async function changeChannel(index,dir){
- const old=demos[current-2], ticket=byId('ticket'), desc=byId('desc');
+ const old=demos[current-WORK], ticket=byId('ticket'), desc=byId('desc');
  const dial=document.querySelector('#tv circle + path');
  const beam=byId('beam');
- tone(170,.075,0,'square');tone(85,.09,.04,'triangle');
+ tone(520,.06);
  const line='scale(1,.008)';
  if(!reduced.matches){
   await Promise.all([
@@ -827,14 +897,6 @@ function idleCast(){
  cancelAnimationFrame(drawFrame);
  if(!rigReady||scenes[0].hidden||!movie.hidden)return;
  renderCast(0);
- if(reduced.matches)return;
- let lastDraw=0;
- const idle=ms=>{
-  if(scenes[0].hidden||!movie.hidden||reduced.matches)return;
-  if(ms-lastDraw>33){renderCast(0,Math.sin(ms*.00155)*.75);lastDraw=ms}
-  drawFrame=requestAnimationFrame(idle);
- };
- drawFrame=requestAnimationFrame(idle);
 }
 Promise.all(atlas.map(img=>img.decode())).then(()=>{
  rigReady=true;
@@ -857,7 +919,7 @@ async function dive(back){
  cast.style.transformOrigin=(x-stage.left)+'px '+(y-stage.top)+'px';
  const dx=film.left+film.width*.5-x,dy=film.top+film.height*.51-y;
  const zoom=film.width*.653/lid.width;
- const duration=3050,tracks=[];
+ const duration=2200,tracks=[];
  function track(el,frames){
   tracks.push(el.animate(frames,{duration,direction:back?'reverse':'normal',fill:'both'}));
  }
@@ -880,13 +942,13 @@ async function dive(back){
   {offset:.57,transform:view(.28,1.16),easing:'cubic-bezier(.55,.05,.18,1)'},
   {offset:.88,transform:view(1,zoom)},{transform:view(1,zoom)}]);
  track(byId('desk'),[{opacity:1,transform:'none'},{opacity:1,transform:'none',offset:.60},{opacity:0,transform:'translateY(52%)',offset:.75},{opacity:0,transform:'translateY(52%)'}]);
- for(const [selector,to] of [['#badge','translateY(-65%)'],['#wm','translateY(-22%)'],['.hint','translateY(16px)']]){
+ for(const [selector,to] of [['#badge','translateY(-65%)'],['#wm','translateY(-22%)'],['.hint','translateY(16px)'],['#pitch','translateX(-30px)']]){
   track(home.querySelector(selector),[{opacity:1,transform:'none'},{opacity:1,transform:'none',offset:.08,easing:'ease-in-out'},{opacity:0,transform:to,offset:.46},{opacity:0,transform:to}]);
  }
  track(home,[{opacity:1},{opacity:1,offset:.80},{opacity:0,offset:.91},{opacity:0}]);
  track(services,[{opacity:0},{opacity:0,offset:.79},{opacity:1,offset:.91},{opacity:1}]);
  track(content,[{opacity:0},{opacity:0,offset:.89,transform:'scale(.97)'},{opacity:1,transform:'none'}]);
- try{await Promise.all(tracks.map(a=>a.finished.catch(()=>{})))}
+ try{await Promise.race([Promise.all(tracks.map(a=>a.finished.catch(()=>{}))),wait(duration+500)])}
  finally{
   cancelAnimationFrame(drawFrame);renderCast(0);home.hidden=!back;services.hidden=back;movie.hidden=true;
   tracks.forEach(a=>a.cancel());home.classList.remove('presenting');
@@ -898,33 +960,41 @@ const enterOpacity=el=>tween(el,[{opacity:0},{opacity:1}],420);
 function entrance(n,fromFilm=false,channelOnly=false){
  const jobs=[];
  if(n===0){
-  jobs.push(enter(byId('wm'),'translateY(30%)',650),
+  jobs.push(enter(byId('wm'),'translateY(30%)',650),enter(byId('pitch'),'translateY(18px)',600,160),
    tween(byId('badge'),[{transform:'translateY(-100%) rotate(-8deg)',opacity:0},{transform:'translateY(3%) rotate(4deg)',opacity:1,offset:.72},{transform:'none'}],950,130));
   document.querySelectorAll('.actor').forEach((person,i)=>jobs.push(enter(person,'translateY(14%)',710,i*95)));
  }
- if(n>=2&&n<=4){
+ if(isWork(n)){
   jobs.push(enter(byId('ticket'),'translateY(-90%) rotate(-9deg)',480),
    enter(byId('desc'),'translateY(20px)',350,80));
   if(!channelOnly)jobs.push(tween(document.querySelector('.set'),[
    {opacity:0,transform:'translateY(25%) scale(.7)'},{opacity:1,transform:'scale(1.035)',offset:.7},{transform:'none'}],620));
  }
- if(n>=5)jobs.push(enter(scenes[n].querySelector('h2'),'translateY(22px)',470));
- if(n===5)scenes[n].querySelectorAll('tr').forEach((row,i)=>jobs.push(enter(row,'translateX(-16px)',350,170+i*45)));
+ if(n>=PROCESS)jobs.push(enter(scenes[n].querySelector('h2'),'translateY(22px)',470));
+ if(n===GALLERY)document.querySelectorAll('.panel').forEach((el,i)=>jobs.push(enter(el,'translateY(40px)',560,i*70)));
  scenes[n].querySelectorAll('article').forEach((el,i)=>jobs.push(enter(el,n===1?'translateX(-22px)':'translateY(26px)',460,100+i*90)));
  return Promise.all(jobs);
 }
 let current=0,busy=false,pending=null;
+function writeAddress(){
+ const slug=slugs[current];
+ document.title=current?(isWork(current)?projects[current-WORK][0]:document.querySelector('nav [aria-current]').textContent)+' | Synergy':homeTitle;
+ if(sceneFrom(location.hash)!==current)history.pushState(null,'','#/'+slug);
+}
+window.addEventListener('popstate',()=>{
+ go(sceneFrom(location.hash),true);
+});
 function mark(){
- document.querySelectorAll('nav button').forEach(b=>{
-  if(+b.dataset.go===(current===3||current===4?2:current))b.setAttribute('aria-current','page');
+ document.querySelectorAll('nav a').forEach(b=>{
+  if(+b.dataset.go===(isWork(current)?GALLERY:current))b.setAttribute('aria-current','page');
   else b.removeAttribute('aria-current');
  });
  byId('status').textContent=document.querySelector('nav [aria-current]').textContent+
- (scenes[current]===byId('work')?' '+projects[current-2][0]+' Demo':'');
+ (scenes[current]===byId('work')?' '+projects[current-WORK][0]+(isClient(current-WORK)?'':' Demo'):'');
 }
 async function go(n,direct=false){
- if(n<0||n>7||byId('story').open)return;
- if(n>=2&&n<=4)loadDemo(demos[n-2]);
+ if(n<0||n>CONTACT)return;
+ if(isWork(n))loadDemo(demos[n-WORK]);
  if(busy){pending=n;return}
  if(current===n)return;
  busy=true;
@@ -936,77 +1006,100 @@ async function go(n,direct=false){
  try{
   await Promise.all(old.getAnimations({subtree:true}).filter(a=>a instanceof Animation && a.effect.getTiming().iterations===1 && a.constructor.name!=="CSSTransition").map(a=>{a.finish();return a.finished}));
   if(same){
-   const dir=(n-current+3)%3===1?1:-1;
-   await changeChannel(n-2,dir);
+   const dir=(n-current+projects.length)%projects.length===1?1:-1;
+   await changeChannel(n-WORK,dir);
    return;
   }
   if(film){
-   await Promise.race([ready,wait(700)]);
+   await Promise.race([ready,wait(300)]);
    await dive(n===0);return;
   }else if(!same)await fade(old);
   if(!same){old.hidden=true;demos.forEach(stopClip)}
-  if(n===7){byId('details').hidden=true;byId('phone').hidden=false;byId('phone').classList.add('ringing')}
   if(next===byId('work')){
-   channel(n-2);
-   document.querySelector('#tv circle + path').style.transform='rotate('+((n-2)*65)+'deg)';
+   channel(n-WORK);
+   document.querySelector('#tv circle + path').style.transform='rotate('+((n-WORK)*65)+'deg)';
   }
+  if(n===CONTACT){byId('details').hidden=true;byId('phone').hidden=false}
   next.hidden=false;
   next.scrollTop=main.scrollTop=0;
   current=n;mark();
-  await Promise.all([enterOpacity(next),entrance(n)]);
+  entrance(n);
+  await enterOpacity(next);
  }finally{
   movie.hidden=true;old.hidden=!same;next.hidden=false;next.inert=false;
   current=n;busy=false;mark();
-  idleCast();if(n===7)ring();
-  if(pending!==null){const target=pending;pending=null;go(target,true)}
+  idleCast();if(n===CONTACT)ring();
+  const target=pending;pending=null;
+  if(target===null||target===current)writeAddress();
+  else go(target,true);
  }
 }
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go,true));
-byId('prev').onclick=()=>go(current===2?4:current-1);
-byId('next').onclick=byId('screen').onclick=()=>go(current===4?2:current+1);
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+ e.preventDefault();go(+b.dataset.go,true);
+});
+byId('prev').onclick=()=>go(current===WORK?WORK_END:current-1);
+byId('next').onclick=byId('screen').onclick=()=>go(current===WORK_END?WORK:current+1);
 function canScroll(dir){
  return [main,scenes[current]].some(el=>{
   if(!['auto','scroll'].includes(getComputedStyle(el).overflowY))return false;
   return dir>0?el.scrollHeight-el.clientHeight-el.scrollTop>2:el.scrollTop>2;
  });
 }
-let last=-Infinity,total=0,used=false;
+// Scrolling walks through the scenes. Projects are opened from the gallery, so the walk passes them by.
+function neighbour(d){
+ if(current===GALLERY&&d>0)return PROCESS;
+ if(current===PROCESS&&d<0)return GALLERY;
+ if(isWork(current)&&current+d>WORK_END)return PROCESS;
+ if(isWork(current)&&current+d<WORK)return GALLERY;
+ return current+d;
+}
+let last=-Infinity,total=0,size=0,free=0,inside=false;
 window.addEventListener('wheel',e=>{
- if(e.ctrlKey||byId('story').open||!e.deltaY)return;
- const now=performance.now();
- if(now-last>185){total=0;used=false}
- last=now;
- const d=Math.sign(e.deltaY);
- if(!busy&&canScroll(d)){used=true;return}
+ if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+ const box=e.target.closest?.('textarea');
+ if(box&&box.scrollHeight>box.clientHeight)return;
+ const now=performance.now(),d=Math.sign(e.deltaY),amount=Math.abs(e.deltaY)*(e.deltaMode?30:1);
+ const fresh=now-last>160||amount>size*1.6||d!==Math.sign(total||d);
+ last=now;size=amount;
+ if(busy){e.preventDefault();total=0;free=now+450;return}
+ if(canScroll(d)){inside=true;total=0;return}
  e.preventDefault();
- if(used)return
- total+=e.deltaY*(e.deltaMode?30:1);
- if(Math.abs(total)>=32){used=true;go(current+Math.sign(total))}
+ // Reaching the end of a long page does not throw you into the next one.
+ if(inside){inside=false;free=now+450}
+ // Leftover glide after a change is ignored, but a new push or steady scrolling moves on.
+ if(now<free&&!fresh)return;
+ if(now<free-100||(!fresh&&amount<4))return;
+ if(fresh)total=0;
+ total+=d*amount;
+ if(Math.abs(total)>=30){total=0;go(neighbour(d))}
 },{passive:false});
 let touch;
 main.addEventListener('touchstart',e=>{
  const p=e.touches[0];
- touch=e.touches.length!==1?null:{x:p.clientX,y:p.clientY,up:canScroll(-1),down:canScroll(1)};
+ touch=e.touches.length!==1||e.target.closest('input,select,textarea')?null:{x:p.clientX,y:p.clientY,row:!!e.target.closest('.panels'),up:canScroll(-1),down:canScroll(1)};
 },{passive:true});
 main.addEventListener('touchend',e=>{
  if(!touch)return;
  const p=e.changedTouches[0],x=touch.x-p.clientX,y=touch.y-p.clientY;
  const vertical=Math.abs(y)>Math.abs(x),delta=vertical?y:x;
- if(Math.abs(delta)>44&&(!vertical||!(delta>0?touch.down:touch.up)))go(current+Math.sign(delta));
+ if(Math.abs(delta)>44&&(vertical?!(delta>0?touch.down:touch.up):!touch.row))go(neighbour(Math.sign(delta)));
  touch=null;
 });
 window.addEventListener('keydown',e=>{
- if(e.altKey||e.ctrlKey||e.metaKey||byId('story').open)return;
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('input,select,textarea'))return;
  const d={ArrowDown:1,ArrowRight:1,PageDown:1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1}[e.key];
- if(d){e.preventDefault();if(!e.repeat)go(current+d)}
+ if(!d)return;
+ e.preventDefault();
+ if(!/Left|Right/.test(e.key)&&canScroll(d))scenes[current].scrollBy({top:d*(e.key.startsWith('Page')?main.clientHeight*.85:90),behavior:e.repeat||reduced.matches?'auto':'smooth'});
+ else if(!e.repeat)go(neighbour(d));
 });
-mark();
-entrance(0);idleCast();
-
-
-
-
-
-
-
-
+// Open on the scene named in the address, or on the home scene.
+const first=sceneFrom(location.hash);
+if(first){
+ scenes[0].hidden=true;current=first;
+ if(isWork(first))channel(first-WORK);
+ scenes[first].hidden=false;
+}
+mark();writeAddress();
+entrance(first);idleCast();
