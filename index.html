@@ -1140,19 +1140,21 @@ catalog.onclick=e=>{if(e.target===catalog)closeService()};
 window.addEventListener('hashchange',routeService,opts);
 const projects=[
 ['sandalwood','Sandalwood Junction','A South Indian café in Dhanori, Pune. Guests can browse the menu before visiting, while catering customers and franchise partners have separate enquiry paths.',['Café menu','Catering enquiries','Franchise enquiries'],'https://www.sandalwoodjunction.com/'],
+['lg-stickers','LG Stickers','A sticker and poster shop in Lohegaon, Pune. Shoppers walk through a curved 3D gallery, browse the collections and build their own wall.',['Walk-through 3D gallery','Poster and sticker collections','Build-your-wall tool'],'https://lighthearted-zabaione-9a9471.netlify.app/','Online store'],
 ['lumiere','Lumière','A beauty studio where visitors can explore treatments, choose a service and book an appointment from the same site.',['Treatment catalogue','Service selection','Appointment booking'],'https://salon-sandy-three.vercel.app/'],
 ['wallhaus','Wallhaus','A print shop with a wall builder. Shoppers can arrange posters together and preview a composition before buying.',['Poster and sticker shop','Interactive wall builder'],'https://symphonious-sfogliatella-d8103e.netlify.app/'],
 ['savera','Savera','A fashion storefront with virtual try-on. Customers can browse the collection and see how pieces work together before ordering.',['Fashion storefront','Mix and match','Virtual try-on'],'https://savera.ai.studio/'],
 ['opulence-bistro','Opulence Bistro','A restaurant website for two kinds of visits. Diners can browse dishes and order online, or reserve a table for a meal at the bistro.',['Digital menu','Online ordering','Table reservations'],'https://opulence-bistro.ai.studio/']
 ];
-const assets={"sandalwood": {"thumb": "media/sandalwood-thumb.jpg", "phone": "media/sandalwood-phone.mp4", "desktop": "media/sandalwood-desktop.mp4", "poster": "media/sandalwood-poster.jpg"}, "savera": {"thumb": "media/savera-thumb.jpg", "phone": "media/savera-phone.mp4", "desktop": "media/savera-desktop.mp4", "poster": "media/savera-poster.jpg"}, "wallhaus": {"thumb": "media/wallhaus-thumb.jpg", "phone": "media/wallhaus-phone.mp4", "desktop": "media/wallhaus-desktop.mp4", "poster": "media/wallhaus-poster.jpg"}, "lumiere": {"thumb": "media/lumiere-thumb.jpg", "phone": "media/lumiere-phone.mp4", "desktop": "media/lumiere-desktop.mp4", "poster": "media/lumiere-poster.jpg"}, "opulence-bistro": {"thumb": "media/opulence-bistro-thumb.jpg", "phone": "media/opulence-bistro-phone.mp4", "desktop": "media/opulence-bistro-desktop.mp4", "poster": "media/opulence-bistro-poster.jpg"}};
+const assets={"lg-stickers": {"thumb": "media/lg-stickers-thumb.jpg", "phone": "media/lg-stickers-phone.mp4", "desktop": "media/lg-stickers-desktop.mp4", "poster": "media/lg-stickers-poster.jpg"}, "sandalwood": {"thumb": "media/sandalwood-thumb.jpg", "phone": "media/sandalwood-phone.mp4", "desktop": "media/sandalwood-desktop.mp4", "poster": "media/sandalwood-poster.jpg"}, "savera": {"thumb": "media/savera-thumb.jpg", "phone": "media/savera-phone.mp4", "desktop": "media/savera-desktop.mp4", "poster": "media/savera-poster.jpg"}, "wallhaus": {"thumb": "media/wallhaus-thumb.jpg", "phone": "media/wallhaus-phone.mp4", "desktop": "media/wallhaus-desktop.mp4", "poster": "media/wallhaus-poster.jpg"}, "lumiere": {"thumb": "media/lumiere-thumb.jpg", "phone": "media/lumiere-phone.mp4", "desktop": "media/lumiere-desktop.mp4", "poster": "media/lumiere-poster.jpg"}, "opulence-bistro": {"thumb": "media/opulence-bistro-thumb.jpg", "phone": "media/opulence-bistro-phone.mp4", "desktop": "media/opulence-bistro-desktop.mp4", "poster": "media/opulence-bistro-poster.jpg"}};
 const portfolio=document.querySelector('#portfolio'),reel=portfolio.querySelector('.reel'),sheetEl=$('.workSheet');
-const indexNo=i=>String(i+1).padStart(2,'0'),kind=i=>i?'Demo':'Client website',addr=i=>'#work/'+projects[i][0];
+const indexNo=i=>String(i+1).padStart(2,'0'),kind=i=>projects[i][5]||(i?'Demo':'Client website'),addr=i=>'#work/'+projects[i][0];
 const line='fill="none" stroke="currentColor" stroke-width="3"';
 const marks={
 sandalwood:'<svg viewBox="0 0 30 31"><path fill="currentColor" fill-rule="evenodd" d="M0 0H30V31H0Z M14 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0"/></svg>',
 savera:'<svg viewBox="0 0 25 30"><path fill="currentColor" d="M0 0h7v30H0zM9 0a15 15 0 0 1 0 30V16a8 8 0 0 0 0-16"/></svg>',
 lumiere:`<svg viewBox="0 0 28 28" ${line}><circle cx="14" cy="14" r="12.35"/><path d="M3 19Q16 19 16 2M12 26Q12 9 25 9"/></svg>`,
+'lg-stickers':`<svg viewBox="0 0 28 28" ${line}><path d="M14 2v24M3.6 8l20.8 12M24.4 8L3.6 20"/></svg>`,
 wallhaus:`<svg viewBox="0 0 28 26"><path fill="currentColor" d="M0 13Q8-7 14 4T28 4V13Z"/><path d="M0 18Q7 14 14 18T28 18M0 23Q7 19 14 23T28 23" ${line}/></svg>`,
 'opulence-bistro':`<svg viewBox="0 0 30 28"><path fill="currentColor" d="M3 19a12 12 0 0 1 24 0Z"/><circle cx="15" cy="4" r="2.4" fill="currentColor"/><path d="M0 24H30" ${line}/></svg>`
 };
@@ -1736,28 +1738,33 @@ function enterFooter(scroll){
 const DOOR=[[722.2,461.1,940.1,969.8],[721.7,459.2,940.6,970.4],[720.9,456.5,941.3,971.1],[720.1,453.7,942.0,971.7],[719.3,450.8,942.6,972.2],[718.5,447.9,943.4,972.9],[717.8,444.9,944.2,973.5],[717.1,441.8,945.0,974.1],[716.4,438.6,945.8,974.8],[715.6,435.4,946.6,975.7],[714.9,432.2,947.5,976.3],[714.1,428.8,948.3,977.0],[713.2,425.2,949.2,977.8],[712.4,421.6,950.2,978.6],[711.5,417.8,951.2,979.4],[710.6,414.1,952.1,980.2],[709.6,410.2,953.1,981.0],[708.6,406.4,954.2,981.8],[707.5,402.4,955.2,982.6],[706.5,398.3,956.3,983.5],[705.4,394.1,957.4,984.5],[704.1,389.8,958.5,985.5],[703.0,385.3,959.6,986.4],[701.9,380.6,960.8,987.5],[700.7,375.8,962.0,988.5],[699.5,371.0,963.2,989.5],[698.2,366.1,964.5,990.6],[696.9,361.1,965.8,991.7],[695.6,356.1,967.2,992.8],[694.3,350.9,968.6,993.9],[693.0,345.5,969.9,995.0],[691.7,340.1,971.2,996.3],[690.3,334.5,972.6,997.7],[688.9,328.9,974.1,998.8],[687.4,323.1,975.5,1000.4],[686.0,317.1,977.0,1001.9],[684.7,311.0,978.4,1003.2],[683.2,304.7,979.9,1004.7],[681.7,298.3,981.4,1006.1],[680.2,291.9,983.0,1007.5],[679.3,288.0,984.1,1008.3],[680.2,291.9,983.0,1007.5],[681.7,298.3,981.4,1006.1],[683.2,304.7,979.9,1004.7],[684.6,311.1,978.4,1003.1],[686.0,317.2,976.9,1001.7],[687.4,323.2,975.5,1000.4],[688.9,328.9,974.1,999.0],[690.3,334.5,972.6,997.7],[691.7,340.1,971.2,996.3],[693.0,345.5,969.9,995.1],[694.3,350.9,968.6,993.9],[695.6,356.1,967.2,992.7],[696.9,361.1,965.8,991.7],[698.2,366.1,964.5,990.6],[699.5,371.0,963.2,989.5],[700.7,375.9,962.0,988.5],[701.9,380.6,960.8,987.6],[703.0,385.3,959.6,986.5],[704.1,389.8,958.5,985.4],[705.3,394.0,957.4,984.5],[706.5,398.3,956.3,983.6],[707.5,402.4,955.2,982.6],[708.5,406.4,954.2,981.7],[709.6,410.3,953.1,980.9],[710.6,414.1,952.1,980.2],[711.5,417.8,951.2,979.4],[712.4,421.6,950.2,978.6],[713.2,425.2,949.2,977.8],[714.1,428.7,948.3,977.0],[714.9,432.1,947.4,976.3],[715.6,435.4,946.6,975.7],[716.4,438.6,945.8,975.0],[717.1,441.7,945.0,974.1],[717.8,444.9,944.2,973.5],[718.6,447.9,943.4,972.8],[719.3,450.8,942.7,972.2],[720.1,453.7,942.0,971.7],[720.9,456.5,941.3,971.1],[721.6,459.2,940.6,970.4],[722.1,460.8,940.2,969.8]]; // [left, top, right, bottom] every quarter second, in 1664 x 1248 footage pixels
 const doorway=$('#doorway'),dctx=doorway.getContext('2d'),film=document.createElement('video'),filmSound=$('#filmSound');
 Object.assign(film,{muted:true,loop:true,playsInline:true,preload:'auto'});film.setAttribute('playsinline','');
-const softs=[[128,72],[32,18],[11,7],[44,28]].map(([w,h])=>{const g=document.createElement('canvas').getContext('2d');g.canvas.width=w;g.canvas.height=h;g.imageSmoothingQuality='high';return g});
+const softs=[[128,96],[36,26],[14,10],[44,32],[128,96]].map(([w,h])=>{const g=document.createElement('canvas').getContext('2d');g.canvas.width=w;g.canvas.height=h;g.imageSmoothingQuality='high';return g});
 let doorScale=0,doorFade=0,doorDrawn=0,doorLoop=0;
 function drawDoor(){
  const scale=video.clientHeight*devicePixelRatio>1500?2:1;
  if(scale!==doorScale){doorScale=scale;doorway.width=1664*scale;doorway.height=1248*scale}
  const at=(video.currentTime%20)*4,i=Math.min(DOOR.length-2,Math.floor(at)),k=clamp(at-i);
- const [l,t,r,b]=DOOR[i].map((v,n)=>v+(DOOR[i+1][n]-v)*k),w=r-l,h=b-t,fh=Math.min(h,w*16/9),c=dctx;
+ const [l,t,r,b]=DOOR[i].map((v,n)=>v+(DOOR[i+1][n]-v)*k),w=r-l,h=b-t,c=dctx;
  c.setTransform(scale,0,0,scale,0,0);c.globalCompositeOperation='source-over';c.clearRect(600,200,464,1048);
  const now=performance.now();doorFade=Math.min(1,doorFade+Math.min(60,now-doorDrawn)/900);doorDrawn=now;
  c.save();c.beginPath();c.rect(l,t,w,h);c.clip();
- // The whole film, uncovered. The door is a little taller than the film, so the last part of the
- // picture carries on below it as a soft reflection, blurred to light and colour behind the people.
- const strip=Math.min(film.videoHeight,film.videoWidth*(h-fh+1)/w);
- softs[0].setTransform(1,0,0,-1,0,72);softs[0].drawImage(film,0,film.videoHeight-strip,film.videoWidth,strip,0,0,128,72);
- for(let n=1;n<4;n++)softs[n].drawImage(softs[n-1].canvas,0,0,softs[n].canvas.width,softs[n].canvas.height); // shrink, then grow: a cheap, smooth blur
- c.imageSmoothingQuality='high';c.drawImage(softs[3].canvas,2,1,40,26,l,t+fh-1,w,h-fh+1);
- c.drawImage(film,l,t,w,fh);
+ // The film fills almost the whole door. Its last part melts into a short, soft continuation of
+ // the same colours, so there is no edge between the two.
+ const vw=film.videoWidth,vh=film.videoHeight,sx=vw*.0327,tall=Math.min(h,w*16/9*1.145),ov=h*.15,rh=h-tall+ov,cut=96*ov/rh,s0=softs[0],per=vh/tall;
+ c.drawImage(film,sx,0,vw-sx*2,vh,l,t,w,tall);
+ if(h-tall>2){
+  s0.setTransform(1,0,0,1,0,0);s0.drawImage(film,sx,vh-ov*per,vw-sx*2,ov*per,0,0,128,cut);
+  s0.setTransform(1,0,0,-1,0,96+cut);s0.drawImage(film,sx,vh-(h-tall)*per,vw-sx*2,(h-tall)*per,0,cut,128,96-cut);
+  for(let n=1;n<4;n++)softs[n].drawImage(softs[n-1].canvas,0,0,softs[n].canvas.width,softs[n].canvas.height); // shrink, then grow: a cheap, smooth blur
+  const m=softs[4];m.globalCompositeOperation='copy';m.drawImage(softs[3].canvas,1.5,0,41,31,0,0,128,96);m.globalCompositeOperation='destination-in';
+  const fade=m.createLinearGradient(0,0,0,cut);for(const [at,v] of [[0,0],[.25,.09],[.5,.36],[.75,.75],[.95,1]])fade.addColorStop(at,`rgba(0,0,0,${v})`);
+  m.fillStyle=fade;m.fillRect(0,0,128,96);c.drawImage(m.canvas,l,t+tall-ov,w,rh)
+ }
  // Only where the picture is nearly black, a low light keeps the people visible.
  c.globalCompositeOperation='lighten';
- const glow=c.createLinearGradient(0,t+fh,0,b);
+ const glow=c.createLinearGradient(0,b-h*.2,0,b);
  glow.addColorStop(0,'#000');glow.addColorStop(1,'#8f1226');
- c.fillStyle=glow;c.fillRect(l,t+fh,w,h-fh);
+ c.fillStyle=glow;c.fillRect(l,b-h*.2,w,h*.2);
  c.globalCompositeOperation='multiply';const f=video.videoWidth/1664;c.drawImage(video,l*f,t*f,w*f,h*f,l,t,w,h);
  if(doorFade<1){c.globalCompositeOperation='destination-in';c.globalAlpha=doorFade;c.fillRect(l,t,w,h);c.globalAlpha=1}
  c.restore()
@@ -1947,7 +1954,7 @@ function detail(i,signal){
  const [key,name,description,features,url]=projects[i],film=films[key],prev=wrap(i-1),next=wrap(i+1);
  reel.insertAdjacentHTML('beforeend',`<div class="storygrid"><div><div class="screen"><video muted playsinline loop aria-label="${name} walkthrough"></video></div>
  <div class="playbar"><div class="devices"><button>Desktop</button><button>Mobile</button></div><button class="play">Play preview</button></div></div>
- <article class="story"><div class="projectMark">${film?.logo?`<div class="logoClip"><video src="${film.logo}" muted playsinline aria-label="${name} logo"></video></div>`:`<span class="mark" aria-hidden="true">${marks[key]}</span>`}<small>${kind(i)}</small></div><h2>${name}<em>.</em></h2><p>${description}</p><ul>${features.map(f=>'<li>'+f+'</li>').join('')}</ul><a class="visit" target="_blank" rel="noopener" href="${url}">${i?'View demo':'Visit website'} ↗</a>${film?'<a class="toFilms" href="#films">Watch the films ↓</a>':''}</article></div>
+ <article class="story"><div class="projectMark">${film?.logo?`<div class="logoClip"><video src="${film.logo}" muted playsinline aria-label="${name} logo"></video></div>`:`<span class="mark" aria-hidden="true">${marks[key]}</span>`}<small>${kind(i)}</small></div><h2>${name}<em>.</em></h2><p>${description}</p><ul>${features.map(f=>'<li>'+f+'</li>').join('')}</ul><a class="visit" target="_blank" rel="noopener" href="${url}">${kind(i)==='Demo'?'View demo':'Visit website'} ↗</a>${film?'<a class="toFilms" href="#films">Watch the films ↓</a>':''}</article></div>
  ${film?`<section class="films"><div><h3>The films<em>.</em></h3><p>${film.copy}</p></div><div class="filmrow">${film.clips.map(clipCard).join('')}</div></section>`:''}
  <nav class="projectnav"><a href="${addr(prev)}"><span>← Previous project</span>${projects[prev][1]}</a><a href="${addr(next)}"><span>Next project →</span>${projects[next][1]}</a></nav>`);
  const viewer=reel.querySelector('.screen video'),play=reel.querySelector('.play'),buttons=reel.querySelectorAll('.devices button');
