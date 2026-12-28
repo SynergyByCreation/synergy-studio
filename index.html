@@ -635,6 +635,19 @@ html.loading .stage *{animation-play-state:paused!important}
 #wipe div:nth-child(1){top:0;border-bottom:3px solid #ed1c38}
 #wipe div:nth-child(2){top:33.2%}
 #wipe div:nth-child(3){bottom:0;border-top:3px solid #ed1c38}
+
+/* ---------- Project cube in the hero ---------- */
+#cube{--cw:min(13.6vw,25vh*16/9);position:absolute;left:0;bottom:calc(100% + clamp(22px,4.6vh,46px));width:var(--cw);display:block;color:#fff;perspective:900px;perspective-origin:50% 40%}
+.cubeBody{position:relative;display:block;height:calc(var(--cw)*.5625);transform-style:preserve-3d;transform:translateZ(calc(var(--cw)/-2))}
+.cubeFace{position:absolute;inset:0;display:block;overflow:hidden;background:#12070a;backface-visibility:hidden;outline:1px solid #ff8a9845;outline-offset:-1px;transform:rotateY(calc(var(--n)*90deg)) translateZ(calc(var(--cw)/2))}
+.cubeFace:nth-child(2){--n:1}.cubeFace:nth-child(3){--n:2}.cubeFace:nth-child(4){--n:3}.cubeFace:first-child{--n:0}
+.cubeFace img{width:100%;height:100%;display:block;object-fit:cover;object-position:top}
+.cubeFace b{position:absolute;inset:0;background:#0a0305;opacity:0}
+#cube:after{content:'';position:absolute;left:4%;right:4%;top:calc(var(--cw)*.5625);height:26px;background:radial-gradient(ellipse at 50% 0,#f0142f70,transparent 70%);z-index:-1;pointer-events:none}
+.cubeName{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:clamp(12px,.86vw,16px);font-weight:500;color:#e3dddf}
+.cubeName svg{width:1.05em;height:1.05em;color:#ff3954;flex:none}
+#cube:hover .cubeName span{color:#fff;text-decoration:underline;text-underline-offset:4px}
+#cube:focus-visible{outline:2px solid #ff4058;outline-offset:6px}
 </style>
 <div id="loader" role="status" aria-label="Loading Synergy"><div class="lband"></div><div class="lband"></div><div class="lband"></div><div class="lmark"><b></b><b></b><b></b></div></div>
 <script>try{if(sessionStorage.synergySeen)document.getElementById('loader').remove();else document.documentElement.classList.add('loading')}catch(e){document.documentElement.classList.add('loading')}</script><noscript><style>#loader{display:none}</style></noscript>
@@ -653,7 +666,7 @@ html.loading .stage *{animation-play-state:paused!important}
 <div class="haze"></div><main class="hero"><div class="eyebrow">Independent digital studio</div><h1 class="headline"><span>Websites,</span> <span>apps and</span> <span>automation.</span></h1>
 <p class="sub"><span>Synergy helps small businesses take bookings,</span> <span>sell online and automate routine work.</span></p>
 <div class="actions"><a class="pill pill-cta" href="#contact"><span>Start a project</span></a><a class="ghost" href="#work">See our work</a></div></main>
-<aside class="gateway"><div class="chapter"><b>01 /</b> THE GATEWAY</div><p>Three minds.<br>One vision.</p><small>Design. Engineering. Intelligence.</small></aside><button id="filmTap" type="button" aria-label="Turn film sound on" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
+<aside class="gateway"><a id="cube" href="#work/sandalwood"><span class="cubeBody"><span class="cubeFace"><img alt=""><b></b></span><span class="cubeFace"><img alt=""><b></b></span><span class="cubeFace"><img alt=""><b></b></span><span class="cubeFace"><img alt=""><b></b></span></span><span class="cubeName"></span></a><div class="chapter"><b>01 /</b> THE GATEWAY</div><p>Three minds.<br>One vision.</p><small>Design. Engineering. Intelligence.</small></aside><button id="filmTap" type="button" aria-label="Turn film sound on" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
 <footer class="baseRow"><a class="projectLabel" href="#team">The founders</a><nav class="logos" aria-label="Founders">
 <a class="lg" href="#team"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 3h8a11 11 0 0 1 0 22H5zM11 9.5v9"/></svg>Debajeet</a>
 <a class="lg" href="#team"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 25 14 3l11 22M8 17.5h12"/></svg>Abhinav</a>
@@ -1834,6 +1847,26 @@ filmTap.onclick=()=>{
 // The page comes first; the film starts streaming once everything else has arrived.
 const loadFilm=()=>setTimeout(()=>{film.src=innerWidth>950?'media/synergy-film.mp4':'media/synergy-film-s.mp4';syncFilm()},250);
 if(!navigator.connection?.saveData){if(document.readyState==='complete')loadFilm();else addEventListener('load',loadFilm,{once:true})}else filmTap.hidden=true;
+// Hero: a small cube that turns to show one project after another.
+const cube=$('#cube'),cubeBody=cube.querySelector('.cubeBody'),cubeFaces=[...cubeBody.children],cubeName=cube.querySelector('.cubeName');
+let cubeAt=0,cubeTimer=0,cubeBusy=false,cubeRest=false;
+const cubeFill=(face,i)=>{const im=face.firstElementChild,src='media/'+projects[wrap(i)][0]+'-mini.jpg';if(im.getAttribute('src')!==src)im.src=src;return im.decode().catch(()=>{})};
+function cubeLabel(){const [key,name]=projects[wrap(cubeAt)];cube.href='#work/'+key;cube.setAttribute('aria-label','View '+name);cubeName.innerHTML=marks[key]+'<span>'+name+'</span>'}
+async function turnCube(){
+ if(cubeBusy||cubeRest||motion.matches||video.paused||document.hidden||progress>.2||$('#loader'))return;
+ cubeBusy=true;
+ const from=cubeFaces[cubeAt%4],to=cubeFaces[(cubeAt+1)%4];
+ await cubeFill(to,cubeAt+1);
+ const o={duration:1150,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'},a=-90*cubeAt;cubeAt++;
+ // It draws back a little as it turns, so the corner never swings out at the viewer.
+ const spin=cubeBody.animate([{transform:`translateZ(calc(var(--cw)/-2)) rotateY(${a}deg)`},{transform:`translateZ(calc(var(--cw)*-.78)) rotateX(-7deg) rotateY(${a-45}deg)`,offset:.5},{transform:`translateZ(calc(var(--cw)/-2)) rotateY(${a-90}deg)`}],{...o,easing:'ease-in-out'});
+ from.lastElementChild.animate({opacity:[0,.85]},o);to.lastElementChild.animate({opacity:[.85,0]},o);
+ cubeName.animate({opacity:[1,0],transform:['none','translateY(-7px)']},{duration:380,fill:'forwards'}).finished.then(()=>{cubeLabel();cubeName.animate({opacity:[0,1],transform:['translateY(7px)','none']},{duration:480,delay:140,fill:'both'})});
+ await spin.finished;cubeBody.style.transform=`translateZ(calc(var(--cw)/-2)) rotateY(${-90*cubeAt}deg)`;spin.cancel();cubeBusy=false
+}
+for(const [type,on] of [['pointerenter',true],['focus',true],['pointerleave',false],['blur',false]])cube.addEventListener(type,()=>{cubeRest=on});
+cubeLabel();cubeFill(cubeFaces[0],0);
+cubeTimer=setInterval(turnCube,3400);
 // Buttons and menu links go straight to their section: the logo's three bands close, the page moves, they open again.
 let wiping=false;
 async function teleport(name){
