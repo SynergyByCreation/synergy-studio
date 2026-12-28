@@ -1857,16 +1857,17 @@ async function turnCube(){
  cubeBusy=true;
  const from=cubeFaces[cubeAt%4],to=cubeFaces[(cubeAt+1)%4];
  await cubeFill(to,cubeAt+1);
- const o={duration:1150,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'},a=-90*cubeAt;cubeAt++;
- // It draws back a little as it turns, so the corner never swings out at the viewer.
- const spin=cubeBody.animate([{transform:`translateZ(calc(var(--cw)/-2)) rotateY(${a}deg)`},{transform:`translateZ(calc(var(--cw)*-.78)) rotateX(-7deg) rotateY(${a-45}deg)`,offset:.5},{transform:`translateZ(calc(var(--cw)/-2)) rotateY(${a-90}deg)`}],{...o,easing:'ease-in-out'});
+ const o={duration:1000,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'},a=-90*cubeAt;cubeAt++;
+ // One quarter turn, one smooth motion, then it rests on the new project.
+ const pose=deg=>`translateZ(calc(var(--cw)/-2)) rotateY(${deg}deg)`;
+ const spin=cubeBody.animate([{transform:pose(a)},{transform:pose(a-90)}],o);
  from.lastElementChild.animate({opacity:[0,.85]},o);to.lastElementChild.animate({opacity:[.85,0]},o);
  cubeName.animate({opacity:[1,0],transform:['none','translateY(-7px)']},{duration:380,fill:'forwards'}).finished.then(()=>{cubeLabel();cubeName.animate({opacity:[0,1],transform:['translateY(7px)','none']},{duration:480,delay:140,fill:'both'})});
- await spin.finished;cubeBody.style.transform=`translateZ(calc(var(--cw)/-2)) rotateY(${-90*cubeAt}deg)`;spin.cancel();cubeBusy=false
+ await spin.finished;cubeBody.style.transform=pose(-90*cubeAt);spin.cancel();cubeBusy=false
 }
 for(const [type,on] of [['pointerenter',true],['focus',true],['pointerleave',false],['blur',false]])cube.addEventListener(type,()=>{cubeRest=on});
 cubeLabel();cubeFill(cubeFaces[0],0);
-cubeTimer=setInterval(turnCube,3400);
+(function next(){cubeTimer=setTimeout(async()=>{await turnCube();next()},4200)})(); // every rest is the same length
 // Buttons and menu links go straight to their section: the logo's three bands close, the page moves, they open again.
 let wiping=false;
 async function teleport(name){
