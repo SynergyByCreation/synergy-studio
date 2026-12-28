@@ -456,13 +456,13 @@ html{scrollbar-gutter:stable;scrollbar-color:#62313b #080708}
 
 /* ---------- Film in the hero doorway ---------- */
 #doorway{filter:none}
-#filmSound{position:absolute;z-index:3;left:calc(55% + 17dvh);bottom:20.5dvh;width:30px;height:30px;padding:7px;border:0;border-radius:50%;background:#0007;color:#d9d0d3;cursor:pointer;transition:background .25s,color .25s}
-#filmSound:before{content:'';position:absolute;inset:-7px}
-#filmSound:hover{background:#dd1231;color:#fff}
-.is-open #filmSound{visibility:hidden}
-@media(max-aspect-ratio:11/10){#filmSound{left:auto;right:5vw;bottom:calc(14dvh + 10px)}}
-@media(prefers-reduced-motion:reduce){#filmSound{display:none}}
-
+/* Tap the film itself for sound; a small icon confirms it, then fades. */
+#filmTap{position:absolute;left:0;top:0;width:0;height:0;z-index:2;display:grid;place-items:center;padding:0;border:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#filmTap svg{width:clamp(44px,30%,72px);padding:12px;border-radius:50%;background:#0009;opacity:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#filmTap .slash,#filmTap.off .waves{display:none}#filmTap.off .slash{display:inline}
+#filmTap:focus-visible{outline:2px solid #ff4058;outline-offset:3px}
+.is-open #filmTap{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#filmTap{display:none}}
 /* ---------- Process: scroll-driven story ---------- */
 #processTrack{position:relative;z-index:3;height:1050vh;background:radial-gradient(ellipse 60vw 70vh at 72% 50%,#1c060b,transparent) fixed,#060505;color:#faf8f8}
 #process{position:absolute;top:0}
@@ -644,7 +644,7 @@ html.loading .stage *{animation-play-state:paused!important}
 <div class="haze"></div><main class="hero"><div class="eyebrow">Independent digital studio</div><h1 class="headline"><span>Websites,</span> <span>apps and</span> <span>automation.</span></h1>
 <p class="sub"><span>Synergy helps small businesses take bookings,</span> <span>sell online and automate routine work.</span></p>
 <div class="actions"><a class="pill pill-cta" href="#contact"><span>Start a project</span></a><a class="ghost" href="#work">See our work</a></div></main>
-<aside class="gateway"><div class="chapter"><b>01 /</b> THE GATEWAY</div><p>Three minds.<br>One vision.</p><small>Design. Engineering. Intelligence.</small></aside><button id="filmSound" class="clipSound" type="button" aria-label="Turn film sound on" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
+<aside class="gateway"><div class="chapter"><b>01 /</b> THE GATEWAY</div><p>Three minds.<br>One vision.</p><small>Design. Engineering. Intelligence.</small></aside><button id="filmTap" type="button" aria-label="Turn film sound on" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
 <footer class="baseRow"><a class="projectLabel" href="#team">The founders</a><nav class="logos" aria-label="Founders">
 <a class="lg" href="#team"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 3h8a11 11 0 0 1 0 22H5zM11 9.5v9"/></svg>Debajeet</a>
 <a class="lg" href="#team"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 25 14 3l11 22M8 17.5h12"/></svg>Abhinav</a>
@@ -1736,7 +1736,7 @@ function enterFooter(scroll){
 // The Synergy film plays inside the doorway. The footage has a white door with the
 // people in black, so multiplying it over the film keeps them, and the camera move, in front.
 const DOOR=[[722.2,461.1,940.1,969.8],[721.7,459.2,940.6,970.4],[720.9,456.5,941.3,971.1],[720.1,453.7,942.0,971.7],[719.3,450.8,942.6,972.2],[718.5,447.9,943.4,972.9],[717.8,444.9,944.2,973.5],[717.1,441.8,945.0,974.1],[716.4,438.6,945.8,974.8],[715.6,435.4,946.6,975.7],[714.9,432.2,947.5,976.3],[714.1,428.8,948.3,977.0],[713.2,425.2,949.2,977.8],[712.4,421.6,950.2,978.6],[711.5,417.8,951.2,979.4],[710.6,414.1,952.1,980.2],[709.6,410.2,953.1,981.0],[708.6,406.4,954.2,981.8],[707.5,402.4,955.2,982.6],[706.5,398.3,956.3,983.5],[705.4,394.1,957.4,984.5],[704.1,389.8,958.5,985.5],[703.0,385.3,959.6,986.4],[701.9,380.6,960.8,987.5],[700.7,375.8,962.0,988.5],[699.5,371.0,963.2,989.5],[698.2,366.1,964.5,990.6],[696.9,361.1,965.8,991.7],[695.6,356.1,967.2,992.8],[694.3,350.9,968.6,993.9],[693.0,345.5,969.9,995.0],[691.7,340.1,971.2,996.3],[690.3,334.5,972.6,997.7],[688.9,328.9,974.1,998.8],[687.4,323.1,975.5,1000.4],[686.0,317.1,977.0,1001.9],[684.7,311.0,978.4,1003.2],[683.2,304.7,979.9,1004.7],[681.7,298.3,981.4,1006.1],[680.2,291.9,983.0,1007.5],[679.3,288.0,984.1,1008.3],[680.2,291.9,983.0,1007.5],[681.7,298.3,981.4,1006.1],[683.2,304.7,979.9,1004.7],[684.6,311.1,978.4,1003.1],[686.0,317.2,976.9,1001.7],[687.4,323.2,975.5,1000.4],[688.9,328.9,974.1,999.0],[690.3,334.5,972.6,997.7],[691.7,340.1,971.2,996.3],[693.0,345.5,969.9,995.1],[694.3,350.9,968.6,993.9],[695.6,356.1,967.2,992.7],[696.9,361.1,965.8,991.7],[698.2,366.1,964.5,990.6],[699.5,371.0,963.2,989.5],[700.7,375.9,962.0,988.5],[701.9,380.6,960.8,987.6],[703.0,385.3,959.6,986.5],[704.1,389.8,958.5,985.4],[705.3,394.0,957.4,984.5],[706.5,398.3,956.3,983.6],[707.5,402.4,955.2,982.6],[708.5,406.4,954.2,981.7],[709.6,410.3,953.1,980.9],[710.6,414.1,952.1,980.2],[711.5,417.8,951.2,979.4],[712.4,421.6,950.2,978.6],[713.2,425.2,949.2,977.8],[714.1,428.7,948.3,977.0],[714.9,432.1,947.4,976.3],[715.6,435.4,946.6,975.7],[716.4,438.6,945.8,975.0],[717.1,441.7,945.0,974.1],[717.8,444.9,944.2,973.5],[718.6,447.9,943.4,972.8],[719.3,450.8,942.7,972.2],[720.1,453.7,942.0,971.7],[720.9,456.5,941.3,971.1],[721.6,459.2,940.6,970.4],[722.1,460.8,940.2,969.8]]; // [left, top, right, bottom] every quarter second, in 1664 x 1248 footage pixels
-const doorway=$('#doorway'),dctx=doorway.getContext('2d'),film=document.createElement('video'),filmSound=$('#filmSound');
+const doorway=$('#doorway'),dctx=doorway.getContext('2d'),film=document.createElement('video'),filmTap=$('#filmTap');
 Object.assign(film,{muted:true,loop:true,playsInline:true,preload:'auto'});film.setAttribute('playsinline','');
 const softs=[[128,96],[36,26],[14,10],[44,32],[128,96]].map(([w,h])=>{const g=document.createElement('canvas').getContext('2d');g.canvas.width=w;g.canvas.height=h;g.imageSmoothingQuality='high';return g});
 let doorScale=0,doorFade=0,doorDrawn=0,doorLoop=0;
@@ -1745,6 +1745,7 @@ function drawDoor(){
  if(scale!==doorScale){doorScale=scale;doorway.width=1664*scale;doorway.height=1248*scale}
  const at=(video.currentTime%20)*4,i=Math.min(DOOR.length-2,Math.floor(at)),k=clamp(at-i);
  const [l,t,r,b]=DOOR[i].map((v,n)=>v+(DOOR[i+1][n]-v)*k),w=r-l,h=b-t,c=dctx;
+ placeTap(l,t,r,b);film.volume=clamp(1-progress*1.7); // the sound fades as the visitor scrolls on
  c.setTransform(scale,0,0,scale,0,0);c.globalCompositeOperation='source-over';c.clearRect(600,200,464,1048);
  const now=performance.now();doorFade=Math.min(1,doorFade+Math.min(60,now-doorDrawn)/900);doorDrawn=now;
  c.save();c.beginPath();c.rect(l,t,w,h);c.clip();
@@ -1776,19 +1777,47 @@ function runDoor(){
  doorLoop=requestAnimationFrame(runDoor)
 }
 // The film stops and starts with the hero footage, so it rests once the hero is off screen.
+// Sound is on by default. Browsers refuse that until the visitor has interacted with the page, so a
+// refused film plays silently and the first click, tap or key press brings the sound in.
+let wantSound=true,waiting=false;
 function syncFilm(){
- if(motion.matches||video.paused){film.pause();if(motion.matches)dctx.clearRect(0,0,1664,1248);return}
+ if(motion.matches||video.paused||document.hidden){film.pause();if(motion.matches)dctx.clearRect(0,0,1664,1248);return}
  if(!film.src)return;
- film.play().then(()=>{if(video.paused)film.pause();else if(!doorLoop)doorLoop=requestAnimationFrame(runDoor)}).catch(()=>{})
+ film.muted=!wantSound||waiting;
+ const running=()=>{if(video.paused)film.pause();else if(!doorLoop)doorLoop=requestAnimationFrame(runDoor)};
+ film.play().then(running).catch(e=>{
+  if(e.name!=='NotAllowedError'||film.muted)return;
+  waiting=true;film.muted=true;film.play().then(running).catch(()=>{})
+ })
+}
+function firstTouch(e){
+ if(!waiting||e.target.closest?.('#filmTap'))return; // the doorway handles its own taps
+ waiting=false;syncFilm()
+}
+for(const type of ['pointerup','touchend','click','keydown'])window.addEventListener(type,firstTouch,{capture:true,passive:true,signal:events.signal});
+document.addEventListener('visibilitychange',syncFilm,opts);
+// The tap area follows the door as the camera moves.
+let tapBox=null,tapKey='';
+function placeTap(l,t,r,b){
+ const key=innerWidth+'x'+innerHeight;
+ if(key!==tapKey&&progress===0){
+  const v=doorway.getBoundingClientRect(),s=stage.getBoundingClientRect(),k=Math.max(v.width/1664,v.height/1248),[px,py]=getComputedStyle(doorway).objectPosition.split(' ').map(n=>parseFloat(n)/100);
+  tapKey=key;tapBox={k,x:v.left-s.left+(v.width-1664*k)*px,y:v.top-s.top+(v.height-1248*k)*py}
+ }
+ if(tapBox)filmTap.style.cssText=`transform:translate(${(tapBox.x+l*tapBox.k).toFixed(1)}px,${(tapBox.y+t*tapBox.k).toFixed(1)}px);width:${((r-l)*tapBox.k).toFixed(1)}px;height:${((b-t)*tapBox.k).toFixed(1)}px`
 }
 for(const type of ['playing','pause'])video.addEventListener(type,syncFilm,opts);
 motion.addEventListener('change',syncFilm,opts);
-film.onvolumechange=()=>{filmSound.setAttribute('aria-pressed',!film.muted);filmSound.setAttribute('aria-label',film.muted?'Turn film sound on':'Mute film')};
-film.onerror=()=>{filmSound.hidden=true;dctx.clearRect(0,0,1664,1248)};
-filmSound.onclick=()=>{film.muted=!film.muted;if(!film.muted){film.currentTime=0;syncFilm()}};
+film.onvolumechange=()=>{filmTap.setAttribute('aria-pressed',!film.muted);filmTap.setAttribute('aria-label',film.muted?'Turn film sound on':'Mute film')};
+film.onerror=()=>{filmTap.hidden=true;dctx.clearRect(0,0,1664,1248)};
+filmTap.onclick=()=>{
+ wantSound=film.muted;waiting=false;syncFilm();
+ filmTap.classList.toggle('off',!wantSound);
+ filmTap.firstElementChild.animate({opacity:[0,1,1,0],transform:['scale(.8)','none','none','scale(1.08)']},{duration:900,easing:'ease-out'})
+};
 // The page comes first; the film starts streaming once everything else has arrived.
 const loadFilm=()=>setTimeout(()=>{film.src=innerWidth>950?'media/synergy-film.mp4':'media/synergy-film-s.mp4';syncFilm()},250);
-if(!navigator.connection?.saveData){if(document.readyState==='complete')loadFilm();else addEventListener('load',loadFilm,{once:true})}else filmSound.hidden=true;
+if(!navigator.connection?.saveData){if(document.readyState==='complete')loadFilm();else addEventListener('load',loadFilm,{once:true})}else filmTap.hidden=true;
 // Buttons and menu links go straight to their section: the logo's three bands close, the page moves, they open again.
 let wiping=false;
 async function teleport(name){
