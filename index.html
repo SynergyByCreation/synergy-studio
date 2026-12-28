@@ -354,19 +354,27 @@ html{scrollbar-gutter:stable;scrollbar-color:#62313b #080708}
 .logoClip video{width:100%;height:100%;display:block;object-fit:cover}
 .story .toFilms{margin-left:20px;font-size:14px;font-weight:600}
 .story .toFilms:hover{color:#ff5266}
-.films{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:5vw;align-items:center;border-top:1px solid #ffffff25;padding:clamp(40px,8vh,96px) 0;scroll-margin-top:0}
-.films h3{font-size:clamp(32px,3.7vw,66px);line-height:1.05;letter-spacing:-.05em;font-weight:500;margin-bottom:20px}
-.films p{color:#c5bdc0;line-height:1.6;font-size:clamp(15px,1.1vw,19px);max-width:26em}
-.filmrow{display:flex;justify-content:center;gap:clamp(14px,2.4vw,44px)}
-.clip{position:relative;flex:0 1 auto;height:min(78dvh,760px);aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#111}
-.clip video{width:100%;height:100%;display:block;object-fit:cover}
-#portfolio .clipPlay{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;cursor:pointer}
-#portfolio .clipSound{position:absolute;right:10px;bottom:10px;width:30px;height:30px;padding:7px;border:0;border-radius:50%;background:#0008;color:#fff;cursor:pointer}
-#portfolio .clipSound:before{content:'';position:absolute;inset:-7px}
-#portfolio .clipSound:hover{background:#dd1231;color:#fff}
-.clipSound svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.clipSound[aria-pressed=false] .waves,.clipSound[aria-pressed=true] .slash{display:none}
-@media(max-width:950px){.films{grid-template-columns:1fr;gap:28px}.filmrow{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.clip{height:auto;width:min(74vw,320px);flex:none;scroll-snap-align:start}}
+.films{position:relative;display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.9fr);gap:6vw;align-items:center;padding:clamp(56px,11vh,130px) 0 clamp(48px,9vh,110px)}
+.films:before{content:'';position:absolute;inset:0 -2.5vw;background:radial-gradient(ellipse 46% 60% at 68% 50%,#3d0a15,transparent);z-index:-1}
+.films h3{font-size:clamp(40px,4.6vw,84px);line-height:1;letter-spacing:-.06em;font-weight:500;margin-bottom:clamp(16px,2.8vh,30px)}
+.films p{color:#c5bdc0;line-height:1.6;font-size:clamp(15px,1.12vw,20px);max-width:24em;text-wrap:pretty}
+.films .hint{margin-top:clamp(18px,3.2vh,34px);padding-top:clamp(14px,2.2vh,22px);border-top:1px solid #ffffff26;color:#978b8e;font-size:clamp(14px,.95vw,17px)}
+.filmrow{display:flex;justify-content:center;align-items:flex-start;gap:clamp(18px,3vw,58px)}
+.clip{flex:0 1 auto;width:min(calc(74dvh*9/16),390px);transition:transform .7s var(--ease),opacity .5s,filter .5s}
+.clip:nth-child(2){margin-top:clamp(28px,8vh,84px)}
+.frame{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#111;box-shadow:0 30px 80px #0009;outline:1px solid #ffffff1f;outline-offset:-1px;transition:box-shadow .6s}
+.frame video{width:100%;height:100%;display:block;object-fit:cover}
+.clip figcaption{display:flex;justify-content:space-between;padding:14px 4px 0;font-size:15px;color:#fff}
+.clip figcaption span{color:#978b8e;font-variant-numeric:tabular-nums}
+.frame s{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ff2c47;transform:scaleX(0);transform-origin:left;opacity:0;transition:opacity .4s;pointer-events:none}
+.loud .frame s{opacity:1}
+.listening .clip:not(.loud){opacity:.38;transform:scale(.955);filter:saturate(.6)}
+.listening .loud{transform:scale(1.025)}.loud .frame{box-shadow:0 34px 110px #e3132f59}
+#portfolio :is(.clipTap,.screenTap){position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;padding:0;border:0;background:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.clipTap svg{width:68px;padding:18px;border-radius:50%;background:#0009;opacity:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.clipTap .slash,.clipTap.off .waves{display:none}.clipTap.off .slash{display:inline}
+@media(max-width:950px){.films{grid-template-columns:minmax(0,1fr);gap:30px}.filmrow{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -5vw;padding:10px 5vw 30px;scroll-padding:5vw}.clip,.clip:nth-child(2){width:min(72vw,330px);flex:none;margin-top:0;scroll-snap-align:start}}
+@media(prefers-reduced-motion:reduce){.clip{transition:none}}
 
 /* ---------- Founders ---------- */
 .stage .lg svg{fill:none;stroke:currentColor;stroke-width:2.6;color:#ff3954}
@@ -600,6 +608,7 @@ html{scrollbar-gutter:stable;scrollbar-color:#62313b #080708}
 .fend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px;padding:clamp(20px,3.6vh,38px) 0 clamp(22px,3.6vh,36px);font-size:15px;color:#b3a8ab}
 .fend a{padding:4px 0}
 @media(max-width:950px){.fcols{grid-template-columns:1fr 1fr}.fline{grid-column:1/-1}#footer nav a{padding:9px 0}.fend{flex-direction:column}}
+@media(max-width:950px){.frame,.loud .frame{box-shadow:none}.loud .frame{outline-color:#ff4d66}.listening .loud{transform:none}}
 
 /* ---------- Opening ---------- */
 #loader{position:fixed;inset:0;z-index:100;animation:loaderSafety 0s 9s forwards}
@@ -1160,26 +1169,33 @@ wallhaus:`<svg viewBox="0 0 28 26"><path fill="currentColor" d="M0 13Q8-7 14 4T2
 };
 // To add a project's films, put name.mp4 and name.jpg in media/ and list them here: [file, label, length].
 const films={
- sandalwood:{logo:'media/sandalwood-logo.mp4',copy:'A short motion graphic about how a dosa begins the night before, and a narrated tour of the website.',clips:[['sandalwood-motion','Motion graphic','0:17'],['sandalwood-demo','Website tour','0:27']]}
+ sandalwood:{logo:'media/sandalwood-logo.mp4',copy:'A short motion graphic about how a dosa begins the night before, and a narrated tour of the website.',clips:[['sandalwood-motion','Motion graphic','0:17'],['sandalwood-demo','Website tour','0:27']]},
+ 'lg-stickers':{copy:'A motion graphic that fills a blank wall one sticker at a time, and a narrated walk through the shop.',clips:[['lg-stickers-motion','Motion graphic','0:16'],['lg-stickers-demo','Website tour','0:22']]},
+ savera:{copy:'A motion graphic that turns twelve pieces into eighty-one outfits, and a narrated tour of the try-on.',clips:[['savera-motion','Motion graphic','0:17'],['savera-demo','Website tour','0:25']]}
 };
-const clipCard=([file,label])=>`<figure class="clip"><video data-src="media/${file}.mp4" poster="media/${file}.jpg" muted loop playsinline preload="none"></video><button class="clipPlay" type="button" aria-label="Play ${label}"></button><button class="clipSound" type="button" aria-label="Turn sound on: ${label}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button></figure>`;
+const speaker='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M16.5 9.5l5 5m0-5l-5 5"/></svg>';
+const clipCard=([file,label,length])=>`<figure class="clip"><div class="frame"><video data-src="media/${file}.mp4" poster="media/${file}.jpg" muted loop playsinline preload="none"></video><button class="clipTap" type="button" aria-pressed="false" aria-label="Turn sound on: ${label}">${speaker}</button><s></s></div><figcaption>${label}<span>${length}</span></figcaption></figure>`;
+// Films play silently while they are on screen. A tap is the only control: sound on, then off again.
 function bindClips(root,signal){
- const cards=[...root.querySelectorAll('.clip')],held=new Set();
- const start=v=>{if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})};
+ const cards=[...root.querySelectorAll('.clip')],row=root.querySelector('.filmrow'),part=c=>c.querySelector('video');
+ const start=v=>{if(!v.src)v.src=v.dataset.src;return v.play().catch(()=>{})};
  const seen=new IntersectionObserver(list=>list.forEach(({target,isIntersecting})=>{
-  if(!isIntersecting)target.pause();else if(!motion.matches&&!held.has(target))start(target)
- }),{threshold:.35});
+  if(!isIntersecting)target.pause();else if(!motion.matches||!target.muted)start(target)
+ }),{threshold:.3});
+ const show=()=>{
+  row?.classList.toggle('listening',cards.some(c=>!part(c).muted));
+  cards.forEach(c=>{const on=!part(c).muted,b=c.querySelector('.clipTap');c.classList.toggle('loud',on);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Mute: ':'Turn sound on: ')+c.querySelector('figcaption').firstChild.data)})
+ };
  cards.forEach(card=>{
-  const v=card.querySelector('video'),play=card.querySelector('.clipPlay'),sound=card.querySelector('.clipSound');
-  const name=play.getAttribute('aria-label').slice(5);
-  v.onplaying=()=>play.setAttribute('aria-label','Pause '+name);v.onpause=()=>play.setAttribute('aria-label','Play '+name);
-  v.onvolumechange=()=>{sound.setAttribute('aria-label',(v.muted?'Turn sound on: ':'Mute ')+name);sound.setAttribute('aria-pressed',!v.muted)};
+  const v=part(card),tap=card.querySelector('.clipTap'),bar=card.querySelector('s');let heard=false;
   v.onerror=()=>{if(v.src)card.hidden=true};
-  play.onclick=()=>{if(v.paused){held.delete(v);start(v)}else{held.add(v);v.pause()}};
-  sound.onclick=()=>{
+  v.ontimeupdate=()=>{if(!v.muted&&v.duration)bar.style.transform=`scaleX(${v.currentTime/v.duration})`};
+  tap.onclick=()=>{
    const on=v.muted;
-   cards.forEach(c=>c.querySelector('video').muted=true);
-   if(on){v.muted=false;v.currentTime=0;held.delete(v);start(v)}
+   cards.forEach(c=>part(c).muted=true);
+   if(on){v.muted=false;if(!heard){heard=true;v.currentTime=0}start(v)}else if(motion.matches)v.pause();
+   show();
+   tap.firstElementChild.animate({opacity:[0,1,1,0],transform:['scale(.8)','none','none','scale(1.08)']},{duration:900,easing:'ease-out'})
   };
   seen.observe(v)
  });
@@ -1981,12 +1997,12 @@ if(loader){
 }
 function detail(i,signal){
  const [key,name,description,features,url]=projects[i],film=films[key],prev=wrap(i-1),next=wrap(i+1);
- reel.insertAdjacentHTML('beforeend',`<div class="storygrid"><div><div class="screen"><video muted playsinline loop aria-label="${name} walkthrough"></video></div>
- <div class="playbar"><div class="devices"><button>Desktop</button><button>Mobile</button></div><button class="play">Play preview</button></div></div>
+ reel.insertAdjacentHTML('beforeend',`<div class="storygrid"><div><div class="screen"><video muted playsinline loop aria-label="${name} walkthrough"></video><button class="screenTap" type="button"></button></div>
+ <div class="playbar"><div class="devices"><button>Desktop</button><button>Mobile</button></div></div></div>
  <article class="story"><div class="projectMark">${film?.logo?`<div class="logoClip"><video src="${film.logo}" muted playsinline aria-label="${name} logo"></video></div>`:`<span class="mark" aria-hidden="true">${marks[key]}</span>`}<small>${kind(i)}</small></div><h2>${name}<em>.</em></h2><p>${description}</p><ul>${features.map(f=>'<li>'+f+'</li>').join('')}</ul><a class="visit" target="_blank" rel="noopener" href="${url}">${kind(i)==='Demo'?'View demo':'Visit website'} ↗</a>${film?'<a class="toFilms" href="#films">Watch the films ↓</a>':''}</article></div>
- ${film?`<section class="films"><div><h3>The films<em>.</em></h3><p>${film.copy}</p></div><div class="filmrow">${film.clips.map(clipCard).join('')}</div></section>`:''}
+ ${film?`<section class="films"><div><h3>The films<em>.</em></h3><p>${film.copy}</p><p class="hint">Tap a film to hear it. Tap again to mute.</p></div><div class="filmrow">${film.clips.map(clipCard).join('')}</div></section>`:''}
  <nav class="projectnav"><a href="${addr(prev)}"><span>← Previous project</span>${projects[prev][1]}</a><a href="${addr(next)}"><span>Next project →</span>${projects[next][1]}</a></nav>`);
- const viewer=reel.querySelector('.screen video'),play=reel.querySelector('.play'),buttons=reel.querySelectorAll('.devices button');
+ const viewer=reel.querySelector('.screen video'),play=reel.querySelector('.screenTap'),buttons=reel.querySelectorAll('.devices button');
  viewer.muted=true;bindClips(reel,signal);
  const logo=reel.querySelector('.logoClip video');
  if(logo){if(motion.matches)logo.onloadedmetadata=()=>logo.currentTime=logo.duration-.05;else{logo.play().catch(()=>{});logo.onpointerenter=()=>{logo.currentTime=0;logo.play().catch(()=>{})}}}
@@ -1999,7 +2015,7 @@ function detail(i,signal){
  if(!motion.matches)viewer.play().catch(()=>{});
  if(!motion.matches)viewer.animate([{opacity:.3,transform:'scale(1.035)'},{opacity:1,transform:'none'}],{duration:520})
  }
- viewer.onplaying=()=>play.textContent='Ⅱ  Pause preview';viewer.onpause=()=>play.textContent='▶  Play preview';
+ viewer.onplaying=()=>play.setAttribute('aria-label','Pause preview');viewer.onpause=()=>play.setAttribute('aria-label','Play preview');
  play.onclick=()=>viewer.paused?viewer.play().catch(()=>{}):viewer.pause();
  buttons.forEach((b,j)=>b.onclick=()=>device(j));device(0)
 }
