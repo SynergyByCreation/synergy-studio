@@ -1858,6 +1858,22 @@ catalog.addEventListener('click',e=>{
  const a=e.target.closest('a[href="#contact"]');if(!a)return;
  e.preventDefault();closeService();if(location.hash!=='#contact')history.pushState(null,'','#contact');teleport('contact')
 });
+// The address follows the section on screen, so refreshing or sharing the link lands in the right place.
+let addressTimer;
+function currentSection(){
+ const y=scrollY+innerHeight*.5;
+ if(y>=contact.offsetTop)return 'contact';
+ if(y>=team.offsetTop)return 'team';
+ if(y>=proc.offsetTop)return 'process';
+ if(bridge>.6)return 'work';
+ return scrollY>=layout.end*.5?'about':''
+}
+function syncAddress(){
+ if(wiping||touring||catalog.open||portfolio.open||document.getElementById('loader'))return;
+ const name=currentSection();
+ if(location.hash.slice(1)!==name)history.replaceState(history.state,'',name?'#'+name:location.pathname+location.search)
+}
+window.addEventListener('scroll',()=>{clearTimeout(addressTimer);addressTimer=setTimeout(syncAddress,140)},opts);
 // Hover: near the cursor, letters, icons and artwork come apart into dots and settle back.
 const canHover=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const mouse={x:-999,y:-999,at:0};
