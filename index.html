@@ -886,7 +886,7 @@ function measure(){
  $('#work').style.top=extra+span+'px';
  track.style.height=extra+span+(over?rest*2+slide:0)+workEl.offsetHeight+'px';
 }
-// About to Work: the hands meet, then five columns rise and become the five projects.
+// About to Work: the hands meet, then five columns rise and become the projects.
 function crossing(q){
  const still=motion.matches;
  grip.firstChild.style.visibility=q>.03?'hidden':'';grip.style.pointerEvents=q>.03?'none':'';
@@ -1163,19 +1163,21 @@ window.addEventListener('hashchange',routeService,opts);
 const projects=[
 ['sandalwood','Sandalwood Junction','A South Indian café in Dhanori, Pune. Guests can browse the menu before visiting, while catering customers and franchise partners have separate enquiry paths.',['Café menu','Catering enquiries','Franchise enquiries'],'https://www.sandalwoodjunction.com/'],
 ['lg-stickers','LG Stickers','A sticker and poster shop in Lohegaon, Pune. Shoppers walk through a curved 3D gallery, browse the collections and build their own wall.',['Walk-through 3D gallery','Poster and sticker collections','Build-your-wall tool'],'https://lighthearted-zabaione-9a9471.netlify.app/','Client website'],
-['lumiere','Lumière','A beauty studio where visitors can explore treatments, choose a service and book an appointment from the same site.',['Treatment catalogue','Service selection','Appointment booking'],'https://salon-sandy-three.vercel.app/'],
+['habibs','Habibs','A hair and beauty salon on Porwal Road, Pune. Scissors cut the name out of the dark, the lights come on, and visitors choose services and send a booking request on WhatsApp.',['Animated opening','Services and look book','WhatsApp booking requests'],'https://effervescent-lolly-1ecbd4.netlify.app/','Client website'],
+['bennei','Bennei','A South Indian café on Porwal Road, Pune. Guests scroll in through the door to a table set with a benne dosa, then browse the menu, get directions or order on Zomato.',['Scroll-through café walk','Full menu with search','Zomato ordering'],'https://bennei-preview-synergy.netlify.app/','Client website'],
 ['wallhaus','Wallhaus','A print shop with a wall builder. Shoppers can arrange posters together and preview a composition before buying.',['Poster and sticker shop','Interactive wall builder'],'https://symphonious-sfogliatella-d8103e.netlify.app/'],
 ['savera','Savera','A fashion storefront with virtual try-on. Customers can browse the collection and see how pieces work together before ordering.',['Fashion storefront','Mix and match','Virtual try-on'],'https://savera.ai.studio/'],
 ['opulence-bistro','Opulence Bistro','A restaurant website for two kinds of visits. Diners can browse dishes and order online, or reserve a table for a meal at the bistro.',['Digital menu','Online ordering','Table reservations'],'https://opulence-bistro.ai.studio/']
 ];
-const assets={"lg-stickers": {"thumb": "media/lg-stickers-thumb.jpg", "phone": "media/lg-stickers-phone.mp4", "desktop": "media/lg-stickers-desktop.mp4", "poster": "media/lg-stickers-poster.jpg"}, "sandalwood": {"thumb": "media/sandalwood-thumb.jpg", "phone": "media/sandalwood-phone.mp4", "desktop": "media/sandalwood-desktop.mp4", "poster": "media/sandalwood-poster.jpg"}, "savera": {"thumb": "media/savera-thumb.jpg", "phone": "media/savera-phone.mp4", "desktop": "media/savera-desktop.mp4", "poster": "media/savera-poster.jpg"}, "wallhaus": {"thumb": "media/wallhaus-thumb.jpg", "phone": "media/wallhaus-phone.mp4", "desktop": "media/wallhaus-desktop.mp4", "poster": "media/wallhaus-poster.jpg"}, "lumiere": {"thumb": "media/lumiere-thumb.jpg", "phone": "media/lumiere-phone.mp4", "desktop": "media/lumiere-desktop.mp4", "poster": "media/lumiere-poster.jpg"}, "opulence-bistro": {"thumb": "media/opulence-bistro-thumb.jpg", "phone": "media/opulence-bistro-phone.mp4", "desktop": "media/opulence-bistro-desktop.mp4", "poster": "media/opulence-bistro-poster.jpg"}};
+const assets={"lg-stickers": {"thumb": "media/lg-stickers-thumb.jpg", "phone": "media/lg-stickers-phone.mp4", "desktop": "media/lg-stickers-desktop.mp4", "poster": "media/lg-stickers-poster.jpg"}, "sandalwood": {"thumb": "media/sandalwood-thumb.jpg", "phone": "media/sandalwood-phone.mp4", "desktop": "media/sandalwood-desktop.mp4", "poster": "media/sandalwood-poster.jpg"}, "savera": {"thumb": "media/savera-thumb.jpg", "phone": "media/savera-phone.mp4", "desktop": "media/savera-desktop.mp4", "poster": "media/savera-poster.jpg"}, "wallhaus": {"thumb": "media/wallhaus-thumb.jpg", "phone": "media/wallhaus-phone.mp4", "desktop": "media/wallhaus-desktop.mp4", "poster": "media/wallhaus-poster.jpg"}, "habibs": {"thumb": "media/habibs-thumb.jpg", "phone": "media/habibs-phone.mp4", "desktop": "media/habibs-desktop.mp4", "poster": "media/habibs-poster.jpg"}, "bennei": {"thumb": "media/bennei-thumb.jpg", "phone": "media/bennei-phone.mp4", "desktop": "media/bennei-desktop.mp4", "poster": "media/bennei-poster.jpg"}, "opulence-bistro": {"thumb": "media/opulence-bistro-thumb.jpg", "phone": "media/opulence-bistro-phone.mp4", "desktop": "media/opulence-bistro-desktop.mp4", "poster": "media/opulence-bistro-poster.jpg"}};
 const portfolio=document.querySelector('#portfolio'),reel=portfolio.querySelector('.reel'),sheetEl=$('.workSheet');
 const indexNo=i=>String(i+1).padStart(2,'0'),kind=i=>projects[i][5]||(i?'Demo':'Client website'),addr=i=>'#work/'+projects[i][0];
 const line='fill="none" stroke="currentColor" stroke-width="3"';
 const marks={
 sandalwood:'<svg viewBox="0 0 30 31"><path fill="currentColor" fill-rule="evenodd" d="M0 0H30V31H0Z M14 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0"/></svg>',
 savera:'<svg viewBox="0 0 25 30"><path fill="currentColor" d="M0 0h7v30H0zM9 0a15 15 0 0 1 0 30V16a8 8 0 0 0 0-16"/></svg>',
-lumiere:`<svg viewBox="0 0 28 28" ${line}><circle cx="14" cy="14" r="12.35"/><path d="M3 19Q16 19 16 2M12 26Q12 9 25 9"/></svg>`,
+habibs:`<svg viewBox="0 0 26 29" ${line}><path d="M2 29V13a11 11 0 0 1 22 0V29"/><circle cx="13" cy="14" r="4.6" fill="currentColor" stroke="none"/></svg>`,
+bennei:'<svg viewBox="0 0 50 45"><path fill="currentColor" d="M24 43Q-1 41 1 12 22 13 24 43ZM27 41Q17 9 48 1 52 30 27 41Z"/></svg>',
 'lg-stickers':`<svg viewBox="0 0 28 28" ${line}><path d="M14 2v24M3.6 8l20.8 12M24.4 8L3.6 20"/></svg>`,
 wallhaus:`<svg viewBox="0 0 28 26"><path fill="currentColor" d="M0 13Q8-7 14 4T28 4V13Z"/><path d="M0 18Q7 14 14 18T28 18M0 23Q7 19 14 23T28 23" ${line}/></svg>`,
 'opulence-bistro':`<svg viewBox="0 0 30 28"><path fill="currentColor" d="M3 19a12 12 0 0 1 24 0Z"/><circle cx="15" cy="4" r="2.4" fill="currentColor"/><path d="M0 24H30" ${line}/></svg>`
@@ -1981,8 +1983,8 @@ if(canHover){
   // Mostly Android screens, set small and far back; one desktop view on the left.
   const L=W*.55-H*.185-60,R=W*.55+H*.185+60,ph=H*.37,pw=ph*.47,dw=Math.min(L*.36,H*.46);
   const spots=[['p',L*.02,H*.13],['p',L*.30,H*.05],['d',L*.52,H*.17],['p',L*.10,H*.56],['p',L*.44,H*.50],['p',L*.74,H*.55],['p',R+W*.01,H*.12],['p',R+W*.14,H*.30],['p',R+W*.26,H*.08],['p',R+W*.04,H*.57],['p',R+W*.27,H*.54]];
-  const keys=['sandalwood','savera','lumiere','wallhaus','opulence-bistro'];
-  spots.forEach(([kind,x,y],i)=>{const im=new Image(),a=assets[keys[(i*2+i%3)%5]],phone=kind==='p',w=phone?pw:dw,h=phone?ph:dw*.5625+14,r=phone?w*.13:6;im.onload=()=>{
+  const keys=['sandalwood','savera','habibs','wallhaus','bennei','opulence-bistro'];
+  spots.forEach(([kind,x,y],i)=>{const im=new Image(),a=assets[keys[(i*2+i%3)%keys.length]],phone=kind==='p',w=phone?pw:dw,h=phone?ph:dw*.5625+14,r=phone?w*.13:6;im.onload=()=>{
    g.save();g.beginPath();g.roundRect(x,y,w,h,r);g.clip();g.fillStyle='#14080b';g.fillRect(x,y,w,h);
    if(phone){const k=Math.max(w/im.width,h/im.height);g.drawImage(im,x,y+h*.045,im.width*k,im.height*k)}else g.drawImage(im,x,y+14,w,h-14);
    g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(x,y,w,h);g.globalCompositeOperation='multiply';g.fillStyle='#a8283d';g.fillRect(x,y,w,h);g.fillStyle='#b4b4b4';g.fillRect(x,y,w,h);g.globalCompositeOperation='source-over';
